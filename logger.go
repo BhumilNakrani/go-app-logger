@@ -3,6 +3,7 @@ package logger
 import (
 	"log/slog"
 	"os"
+	"strings"
 )
 
 type Config struct {
@@ -21,4 +22,19 @@ func New(cfg Config) *slog.Logger {
 	}
 
 	return slog.New(handler)
+}
+
+// ParseLevel maps a config string (e.g. from a LOG_LEVEL env var) to a
+// slog.Level. Unrecognized values fall back to slog.LevelInfo.
+func ParseLevel(s string) slog.Level {
+	switch strings.ToLower(s) {
+	case "debug":
+		return slog.LevelDebug
+	case "warn", "warning":
+		return slog.LevelWarn
+	case "error":
+		return slog.LevelError
+	default:
+		return slog.LevelInfo
+	}
 }
